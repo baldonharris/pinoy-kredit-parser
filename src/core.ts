@@ -1,3 +1,4 @@
+import { extractAmounts } from './parsers/amounts'
 import { PDFParse } from 'pdf-parse'
 import { BankType, KreditMeta, KreditTransaction } from './types'
 import { parseRCBC, parseRCBCMeta } from './parsers/rcbc'
@@ -79,7 +80,7 @@ export const baseParseMeta = async (
 
   const { text } = await parser.getText()
 
-  let raw: KreditMeta
+  let raw: Pick<KreditMeta, 'statementDate' | 'dueDate' | 'cardLastFour'>
   switch (options.bank) {
     case BankType.RCBC:
       raw = parseRCBCMeta(text)
@@ -98,5 +99,6 @@ export const baseParseMeta = async (
     statementDate: normalizeMetaDate(raw.statementDate),
     dueDate: normalizeMetaDate(raw.dueDate),
     cardLastFour: raw.cardLastFour,
+    ...extractAmounts(text, options.bank),
   }
 }

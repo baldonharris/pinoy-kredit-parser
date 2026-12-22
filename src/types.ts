@@ -8,6 +8,9 @@ export type KreditTransaction = {
 export type KreditMeta = {
   statementDate: string // MM/DD/YYYY
   dueDate: string // MM/DD/YYYY
+  statementBalance: number | null
+  previousBalance: number | null
+  minimumAmountDue: number | null
   cardLastFour: string | null
 }
 

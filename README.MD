@@ -69,7 +69,7 @@ const handleUpload = async (event) => {
 
 ### Parsing Statement Metadata
 
-Use `parseKreditMeta` to extract statement-level dates and the card’s last four digits:
+Use `parseKreditMeta` to extract dates, card ending and printed PHP amounts. Missing or conflicting amounts return `null`. The statement balance is the total due, including any carried balance.
 
 ```javascript
 import { parseKreditMeta, BankType } from 'pinoy-kredit-parser';
@@ -77,7 +77,7 @@ import { parseKreditMeta, BankType } from 'pinoy-kredit-parser';
 const meta = await parseKreditMeta('./statement.pdf', {
     bank: BankType.RCBC,
 });
-// { statementDate: '07/05/2026', dueDate: '07/28/2026', cardLastFour: '0007' }
+// { statementDate: '07/05/2026', dueDate: '07/28/2026', cardLastFour: '0007', statementBalance: 1200, previousBalance: 0, minimumAmountDue: 500 }
 ```
 
 ### Next.js (App Router / API Routes)
@@ -127,6 +127,9 @@ Example:
 type KreditMeta = {
   statementDate: string;  // MM/DD/YYYY — normalized across all banks
   dueDate: string;        // MM/DD/YYYY — normalized across all banks
+  statementBalance: number | null;
+  previousBalance: number | null;
+  minimumAmountDue: number | null;
   cardLastFour: string | null; // Last four digits; null if missing or ambiguous
 }
 ```
@@ -137,6 +140,9 @@ Example:
 {
   "statementDate": "07/05/2026",
   "dueDate": "07/28/2026",
+  "statementBalance": 1200,
+  "previousBalance": 0,
+  "minimumAmountDue": 500,
   "cardLastFour": "0007"
 }
 ```

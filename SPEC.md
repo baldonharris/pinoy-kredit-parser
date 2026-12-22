@@ -84,6 +84,9 @@ type KreditTransaction = {
 type KreditMeta = {
   statementDate: string  // MM/DD/YYYY — normalized across all banks
   dueDate: string        // MM/DD/YYYY — normalized across all banks
+  statementBalance: number | null
+  previousBalance: number | null
+  minimumAmountDue: number | null
   cardLastFour: string | null // Final four digits; preserves leading zeros
 }
 ```

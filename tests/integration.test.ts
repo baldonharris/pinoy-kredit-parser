@@ -59,6 +59,9 @@ describe('RCBC', () => {
   it('parses meta', async () => {
     const meta = await parseKreditMeta(pdf, { bank: BankType.RCBC })
     expect(meta.cardLastFour).toBe('4004')
+    expect(meta.statementBalance).toEqual(expect.any(Number))
+    expect(meta.previousBalance).toEqual(expect.any(Number))
+    expect(meta.minimumAmountDue).toEqual(expect.any(Number))
     expect(meta.statementDate).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
     expect(meta.dueDate).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
   })
@@ -94,6 +97,9 @@ describe('Metrobank', () => {
   it('parses meta', async () => {
     const meta = await parseKreditMeta(pdf, { bank: BankType.METROBANK })
     expect(meta.cardLastFour).toBe('5823')
+    expect(meta.statementBalance).toEqual(expect.any(Number))
+    expect(meta.previousBalance).toEqual(expect.any(Number))
+    expect(meta.minimumAmountDue).toEqual(expect.any(Number))
     expect(meta.statementDate).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
     expect(meta.dueDate).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
   })
@@ -130,6 +136,9 @@ describe('UnionBank', () => {
   it('parses meta', async () => {
     const meta = await parseKreditMeta(pdf, { bank: BankType.UNIONBANK })
     expect(meta.cardLastFour).toBe('3403')
+    expect(meta.statementBalance).toEqual(expect.any(Number))
+    expect(meta.previousBalance).toEqual(expect.any(Number))
+    expect(meta.minimumAmountDue).toEqual(expect.any(Number))
     expect(meta.statementDate).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
     expect(meta.dueDate).toMatch(/^\d{2}\/\d{2}\/\d{4}$/)
   })
