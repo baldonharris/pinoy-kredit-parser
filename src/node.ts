@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { CanvasFactory } from 'pdf-parse/worker'
-import { baseParseKredit, baseParseMeta } from './core'
+import { baseParseCardLastFour, baseParseKredit, baseParseMeta } from './core'
 import { BankType } from './types'
 
 export * from './types'
@@ -17,4 +17,10 @@ export const parseKreditMeta = async (input: NodeInput, options: { bank: BankTyp
   const buffer = typeof input === 'string' ? readFileSync(input) : input
 
   return baseParseMeta(buffer, { ...options, CanvasFactory })
+}
+
+export const parseKreditCardLastFour = async (input: NodeInput, options: { bank: BankType }) => {
+  const buffer = typeof input === 'string' ? readFileSync(input) : input
+
+  return baseParseCardLastFour(buffer, { ...options, CanvasFactory })
 }

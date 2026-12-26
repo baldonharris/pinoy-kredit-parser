@@ -1,5 +1,6 @@
 import { KreditTransaction } from '../types'
-import { extractCardLastFour } from './card'
+import { BankType } from '../types'
+import { cardLastFourForBank } from './card'
 
 const regex =
   /^"?(\d{2}\/\d{2}\/\d{2})\s+(\d{2}\/\d{2}\/\d{2})\s+(.+?)\s+PHP\s+(-?[\d,]+\.\d{2})"?$/
@@ -27,6 +28,6 @@ export const parseUnionBankMeta = (
   return {
     statementDate: sm[1],
     dueDate: dm[1],
-    cardLastFour: extractCardLastFour(text, 'CARD NO\\.'),
+    cardLastFour: cardLastFourForBank(text, BankType.UNIONBANK),
   }
 }

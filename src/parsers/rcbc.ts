@@ -1,5 +1,6 @@
 import { KreditTransaction } from '../types'
-import { extractCardLastFour } from './card'
+import { BankType } from '../types'
+import { cardLastFourForBank } from './card'
 
 // Standard domestic line: AMOUNT\tSALE_DATE POST_DATE DESCRIPTION
 const regex = /^([\d,]+\.\d{2}-?)\t(\d{2}\/\d{2}\/\d{2}) (\d{2}\/\d{2}\/\d{2}) (.+)$/
@@ -57,6 +58,6 @@ export const parseRCBCMeta = (
   return {
     dueDate: m[1],
     statementDate: m[2],
-    cardLastFour: extractCardLastFour(text, 'CARD NUMBER', true),
+    cardLastFour: cardLastFourForBank(text, BankType.RCBC),
   }
 }

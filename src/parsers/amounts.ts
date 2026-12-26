@@ -35,9 +35,11 @@ export function extractAmounts(input: string, bank: BankType) {
   const summary = values(text, `^${header}\\s+${total}\\n${row(4)}$`)
   const date = union ? String.raw`[A-Za-z]{3} \d{1,2}, \d{4}\s+` : ''
   const due = values(text, `^${total}\\s+MINIMUM\\s+AMOUNT DUE\\n${date}${row(2)}$`)
+  const separate = (label: string) =>
+    union ? [] : values(text, `^${label}\n${money}$`).map(r => r[0])
   return {
     previousBalance: unique(summary.map(r => r[0])),
-    statementBalance: unique([...summary.map(r => r[3]), ...due.map(r => r[0])]),
-    minimumAmountDue: unique(due.map(r => r[1])),
+    statementBalance: unique([...summary.map(r => r[3]), ...due.map(r => r[0]), ...separate(total)]),
+    minimumAmountDue: unique([...due.map(r => r[1]), ...separate('Minimum Amount Due')]),
   }
 }

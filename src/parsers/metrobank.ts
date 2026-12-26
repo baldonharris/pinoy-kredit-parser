@@ -1,5 +1,6 @@
 import { KreditTransaction } from '../types'
-import { extractCardLastFour } from './card'
+import { BankType } from '../types'
+import { cardLastFourForBank } from './card'
 
 const regex = /^"?(\d{2}\/\d{2})\s+(\d{2}\/\d{2})\s+(.+?)\s+([\d,]+\.\d{2}C?)"?$/
 export const parseMetrobank = (text: string): KreditTransaction[] =>
@@ -20,16 +21,22 @@ export const parseMetrobank = (text: string): KreditTransaction[] =>
       }
     })
 
-const metaRegex = /Statement Date Payment Due Date\n(\d{1,2} \w+ \d{4}) (\d{1,2} \w+ \d{4})/
+const pairedDates =
+  /Statement Date\s+Payment Due Date\s+(\d{1,2}\s+\w+\s+\d{4})\s+(\d{1,2}\s+\w+\s+\d{4})/i
+const statementLabel = /Statement Date\s+(\d{1,2}\s+\w+\s+\d{4})\b/i
+const dueLabel = /Payment Due Date\s+(\d{1,2}\s+\w+\s+\d{4})\b/i
 
 export const parseMetrobankMeta = (
   text: string,
 ): { statementDate: string; dueDate: string; cardLastFour: string | null } => {
-  const m = metaRegex.exec(text)
-  if (!m) throw new Error('Metrobank: could not extract statement/due dates')
+  const pair = pairedDates.exec(text)
+  const statementDate = pair?.[1] ?? statementLabel.exec(text)?.[1]
+  const dueDate = pair?.[2] ?? dueLabel.exec(text)?.[1]
+  if (!statementDate || !dueDate)
+    throw new Error('Metrobank: could not extract statement/due dates')
   return {
-    statementDate: m[1],
-    dueDate: m[2],
-    cardLastFour: extractCardLastFour(text, 'CREDIT CARD ACCOUNT'),
+    statementDate,
+    dueDate,
+    cardLastFour: cardLastFourForBank(text, BankType.METROBANK),
   }
 }

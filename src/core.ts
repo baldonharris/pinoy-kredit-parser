@@ -1,3 +1,4 @@
+import { cardLastFourForBank } from './parsers/card'
 import { extractAmounts } from './parsers/amounts'
 import { PDFParse } from 'pdf-parse'
 import { BankType, KreditMeta, KreditTransaction } from './types'
@@ -9,12 +10,7 @@ export const baseParseKredit = async (
   data: Buffer | Uint8Array,
   options: { bank: BankType; CanvasFactory?: any },
 ): Promise<KreditTransaction[]> => {
-  const parser = new PDFParse({
-    data: Buffer.from(data),
-    CanvasFactory: options.CanvasFactory,
-  })
-
-  const { text } = await parser.getText()
+  const text = await readText(data, options)
 
   switch (options.bank) {
     case BankType.RCBC:
@@ -73,12 +69,7 @@ export const baseParseMeta = async (
   data: Buffer | Uint8Array,
   options: { bank: BankType; CanvasFactory?: any },
 ): Promise<KreditMeta> => {
-  const parser = new PDFParse({
-    data: Buffer.from(data),
-    CanvasFactory: options.CanvasFactory,
-  })
-
-  const { text } = await parser.getText()
+  const text = await readText(data, options)
 
   let raw: Pick<KreditMeta, 'statementDate' | 'dueDate' | 'cardLastFour'>
   switch (options.bank) {
@@ -102,3 +93,21 @@ export const baseParseMeta = async (
     ...extractAmounts(text, options.bank),
   }
 }
+
+const readText = async (data: Buffer | Uint8Array, options: { CanvasFactory?: any }) => {
+  const parser = new PDFParse({
+    data: Buffer.from(data),
+    CanvasFactory: options.CanvasFactory,
+  })
+
+  try {
+    return (await parser.getText()).text
+  } finally {
+    await parser.destroy()
+  }
+}
+
+export const baseParseCardLastFour = async (
+  data: Buffer | Uint8Array,
+  options: { bank: BankType; CanvasFactory?: any },
+) => cardLastFourForBank(await readText(data, options), options.bank)

@@ -72,3 +72,31 @@ it('handles the RCBC number/product/label extraction order', () => {
     '0007',
   )
 })
+
+describe('Metrobank separate date sections', () => {
+  const text = [
+    'CREDIT CARD ACCOUNT',
+    '0000 0000 0000 0007',
+    'Statement Date',
+    '01 December 2026',
+    'Total Amount Due',
+    'PHP 250.00',
+    '0000 0000 0000 1111',
+    'Payment Due Date',
+    '22 December 2026',
+    'Minimum Amount Due',
+    'PHP 50.00',
+  ].join('\n')
+
+  it('uses labeled dates and ignores the unrelated number', () => {
+    expect(parseMetrobankMeta(text)).toEqual({
+      statementDate: '01 December 2026',
+      dueDate: '22 December 2026',
+      cardLastFour: '0007',
+    })
+  })
+
+  it('still requires a labeled due date', () => {
+    expect(() => parseMetrobankMeta(text.replace('Payment Due Date', 'Other Date'))).toThrow()
+  })
+})

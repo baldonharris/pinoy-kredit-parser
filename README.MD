@@ -195,3 +195,7 @@ This project is **not affiliated, associated, authorized, endorsed by, or in any
 - This tool is for **personal and educational use only**.
 - Users are responsible for complying with the **Data Privacy Act of 2012 (RA 10173)** when handling financial data.
 - The author is not responsible for any financial loss, data breaches, or inaccuracies caused by the use of this software.
+
+### Card lookup without dates
+
+Use `parseKreditCardLastFour(input, { bank: BankType.METROBANK })` with the same inputs as `parseKreditMeta`. It resolves to a four-digit string or `null` for missing or conflicting endings. This lookup does not validate dates or detect the issuing bank.

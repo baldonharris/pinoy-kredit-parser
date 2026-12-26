@@ -33,3 +33,11 @@ it('ignores incomplete tables and unrelated amounts', () => {
     previousBalance: null, statementBalance: null, minimumAmountDue: null,
   })
 })
+
+it('reads separate Metrobank amounts and rejects conflicting totals', () => {
+  const sections = 'Total Amount Due\nPHP 250.00\nPayment Due Date\n22 December 2026\nMinimum Amount Due\nPHP 50.00'
+  expect(extractAmounts(sections, BankType.METROBANK)).toEqual({
+    previousBalance: null, statementBalance: 250, minimumAmountDue: 50,
+  })
+  expect(extractAmounts(summary + '\n' + sections, BankType.METROBANK).statementBalance).toBeNull()
+})
